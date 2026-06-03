@@ -52,9 +52,8 @@ body::before {
   display: grid;
   grid-template-columns: 260px 1fr;
   gap: 3rem;
-  align-items: start;
-  min-height: 100dvh;
-  padding: var(--section-gap) clamp(1.5rem, 5vw, 6rem);
+  align-items: center;
+  padding: clamp(3rem, 6vw, 6rem) clamp(1.5rem, 5vw, 6rem);
 }
 
 .char-col {

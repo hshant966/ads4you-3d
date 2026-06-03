@@ -19,18 +19,6 @@ export default function ServicesSection() {
       crateRefs.current.forEach((el, i) => {
         if (!el) return;
 
-        // Entrance animation
-        gsap.from(el, {
-          x: 60, opacity: 0, duration: 0.7,
-          scrollTrigger: {
-            trigger: el,
-            start: 'top 85%',
-            end: 'top 55%',
-            scrub: false,
-            once: true,
-          },
-        });
-
         // Bidirectional open/close on scroll
         const st = ScrollTrigger.create({
           trigger: el,

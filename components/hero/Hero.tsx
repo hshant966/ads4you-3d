@@ -26,7 +26,6 @@ export default function Hero() {
     <section
       id="hero"
       style={{
-        minHeight: '100dvh',
         paddingTop: 'clamp(5rem,10vh,8rem)',
         background: 'linear-gradient(135deg, var(--cream) 0%, var(--parchment) 50%, #F0D9AE 100%)',
       }}
