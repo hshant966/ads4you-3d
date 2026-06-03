@@ -1,6 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
+import Image from 'next/image';
 
 interface Props {
   emoji: string;
@@ -13,107 +14,102 @@ interface Props {
 
 export default function WoodenCrate({ emoji, title, tagline, items, woodTone, isOpen }: Props) {
   const [expanded, setExpanded] = useState(false);
-
-  // Wood grain lines
-  const grainLines = [15, 32, 52, 68, 84];
+  const activeOpen = isOpen || expanded;
 
   return (
     <div
+      className="relative mb-6 rounded-2xl overflow-visible transition-all duration-300 transform hover:-translate-y-1"
       style={{
-        position: 'relative',
-        borderRadius: '12px',
-        overflow: 'visible',
-        marginBottom: '1.5rem',
-        transition: 'transform 0.3s',
+        boxShadow: activeOpen 
+          ? `0 20px 40px ${woodTone}25, 0 1px 3px rgba(0,0,0,0.05)` 
+          : '0 4px 12px rgba(0,0,0,0.03)'
       }}
     >
-      {/* Crate body */}
-      <div
-        style={{
-          background: `linear-gradient(135deg, ${woodTone}dd 0%, ${woodTone}99 100%)`,
-          border: `3px solid ${woodTone}`,
-          borderRadius: '12px',
-          overflow: 'hidden',
-          boxShadow: isOpen
-            ? `0 16px 48px ${woodTone}66, inset 0 2px 0 rgba(255,255,255,0.25)`
-            : `0 6px 20px ${woodTone}44`,
-          transition: 'box-shadow 0.5s',
-        }}
+      {/* Outer Crate Card */}
+      <div 
+        className="border-2 rounded-2xl overflow-hidden bg-gradient-to-br from-[#FCF8F2] to-[#FAF3E8] transition-all duration-500"
+        style={{ borderColor: activeOpen ? woodTone : '#E8DFD0' }}
       >
-        {/* Grain lines */}
-        {grainLines.map((top, i) => (
-          <span key={i} style={{
-            position: 'absolute', top: `${top}%`, left: '3%', right: '3%',
-            height: '1px', background: 'rgba(92,58,30,0.12)',
-            display: 'block', pointerEvents: 'none',
-          }}/>
-        ))}
-
-        {/* Lid (lifts when open) */}
-        <div
-          style={{
-            background: `linear-gradient(160deg, #fff4e2 0%, ${woodTone}cc 100%)`,
-            borderBottom: `2px solid ${woodTone}`,
-            padding: '1.2rem 1.5rem',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '0.8rem',
-            cursor: 'pointer',
-            transformOrigin: 'top center',
-            transform: isOpen ? 'perspective(400px) rotateX(-12deg)' : 'none',
-            transition: 'transform 0.6s cubic-bezier(0.34,1.56,0.64,1)',
-            boxShadow: isOpen ? '0 8px 20px rgba(0,0,0,0.12)' : 'none',
-            position: 'relative',
-            zIndex: 2,
-          }}
+        <div 
+          className="flex flex-col md:flex-row items-center p-5 md:p-6 gap-6 cursor-pointer select-none"
           onClick={() => setExpanded(p => !p)}
         >
-          {/* Corner brackets */}
-          {['0 0', '0 auto', 'auto 0', 'auto auto'].map((pos, i) => {
-            const [t, r] = pos.split(' ');
-            return (
-              <span key={i} style={{
-                position: 'absolute', top: t, right: r, bottom: t === 'auto' ? 0 : undefined,
-                left: r === 'auto' ? 0 : undefined,
-                width: '14px', height: '14px',
-                border: `2px solid ${woodTone}cc`,
-                borderRadius: '3px',
-                background: 'rgba(92,58,30,0.2)',
-              }}/>
-            );
-          })}
-          <span style={{ fontSize: '1.6rem' }}>{emoji}</span>
-          <div>
-            <h3 style={{ color: 'var(--wood-deep)', margin: 0, fontSize: 'clamp(0.95rem,1.4vw,1.15rem)' }}>
-              {title}
-            </h3>
-            <p style={{ color: 'var(--text-light)', fontSize: '0.8rem', margin: 0 }}>{tagline}</p>
+          {/* Left: 3D Interactive Crate Images */}
+          <div className="relative w-[120px] h-[100px] flex-shrink-0">
+            {/* Closed Crate Image */}
+            <div 
+              className="absolute inset-0 transition-opacity duration-500 ease-in-out"
+              style={{ opacity: activeOpen ? 0 : 1 }}
+            >
+              <Image 
+                src="/art/crate_closed.png" 
+                alt="Closed Crate" 
+                fill 
+                sizes="120px"
+                className="object-contain filter drop-shadow-[0_4px_8px_rgba(92,58,30,0.15)]"
+              />
+            </div>
+            {/* Open Crate Image (Glow inside) */}
+            <div 
+              className="absolute inset-0 transition-opacity duration-500 ease-in-out"
+              style={{ opacity: activeOpen ? 1 : 0 }}
+            >
+              <Image 
+                src="/art/crate_open.png" 
+                alt="Open Crate" 
+                fill 
+                sizes="120px"
+                className="object-contain filter drop-shadow-[0_8px_16px_rgba(244,164,56,0.3)] animate-subtle-bounce"
+              />
+            </div>
           </div>
-          <span style={{
-            marginLeft: 'auto',
-            fontSize: '1rem',
-            color: 'var(--wood-dark)',
-            transform: (isOpen || expanded) ? 'rotate(180deg)' : 'none',
-            transition: 'transform 0.4s',
-          }}>▼</span>
+
+          {/* Right: Info Area */}
+          <div className="flex-grow text-center md:text-left">
+            <div className="flex items-center justify-center md:justify-start gap-2 mb-1">
+              <span className="text-2xl">{emoji}</span>
+              <h3 
+                className="font-display font-bold text-lg md:text-xl transition-colors duration-300"
+                style={{ color: activeOpen ? 'var(--wood-deep)' : 'var(--text-dark)' }}
+              >
+                {title}
+              </h3>
+            </div>
+            <p className="text-sm text-amber-900/60 font-medium">{tagline}</p>
+          </div>
+
+          {/* Arrow Indicator */}
+          <div 
+            className="text-amber-850/50 hover:text-amber-900 transition-transform duration-300"
+            style={{ transform: activeOpen ? 'rotate(180deg)' : 'none' }}
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+          </div>
         </div>
 
-        {/* Interior — subcategory wooden sticks */}
-        <div
-          style={{
-            maxHeight: (isOpen || expanded) ? '500px' : '0',
-            overflow: 'hidden',
-            transition: 'max-height 0.6s cubic-bezier(0.4,0,0.2,1)',
-            background: 'rgba(255,248,238,0.6)',
-          }}
+        {/* Interior - Services Plaques */}
+        <div 
+          className="transition-all duration-500 ease-in-out overflow-hidden"
+          style={{ maxHeight: activeOpen ? '500px' : '0px' }}
         >
-          <div style={{ padding: '1rem 1.5rem', display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
-            {items.map((item, i) => (
-              <WoodStick key={item} label={item} delay={i * 0.05} woodTone={woodTone} />
-            ))}
+          <div className="px-6 pb-6 pt-2 border-t border-dashed border-amber-900/10 bg-amber-950/[0.01]">
+            <div className="flex flex-wrap gap-3">
+              {items.map((item, i) => (
+                <WoodStick key={item} label={item} delay={i * 0.05} woodTone={woodTone} />
+              ))}
+            </div>
           </div>
         </div>
       </div>
+      <style>{`
+        @keyframes subtleBounce {
+          0%, 100% { transform: translateY(0); }
+          50% { transform: translateY(-4px); }
+        }
+        .animate-subtle-bounce {
+          animation: subtleBounce 4s ease-in-out infinite;
+        }
+      `}</style>
     </div>
   );
 }
@@ -121,30 +117,31 @@ export default function WoodenCrate({ emoji, title, tagline, items, woodTone, is
 function WoodStick({ label, delay, woodTone }: { label: string; delay: number; woodTone: string }) {
   return (
     <div
+      className="inline-flex items-center gap-2 px-4 py-2 border rounded-lg text-sm font-semibold select-none shadow-sm transition-all duration-300 hover:scale-[1.02]"
       style={{
-        display: 'inline-flex',
-        alignItems: 'center',
-        gap: '0.5rem',
-        background: `linear-gradient(90deg, ${woodTone}22 0%, ${woodTone}11 100%)`,
-        border: `1.5px solid ${woodTone}55`,
-        borderRadius: '6px',
-        padding: '0.45rem 0.9rem',
-        fontSize: '0.85rem',
+        background: 'linear-gradient(135deg, #FFFDF9 0%, #FAF6EE 100%)',
+        borderColor: `${woodTone}40`,
         color: 'var(--wood-deep)',
-        fontWeight: 500,
-        boxShadow: `2px 2px 8px ${woodTone}22`,
-        animationDelay: `${delay}s`,
-        position: 'relative',
-        overflow: 'hidden',
+        animation: `slideIn 0.5s ease-out both`,
+        animationDelay: `${delay}s`
       }}
     >
-      {/* Twig notch */}
-      <span style={{
-        width: '6px', height: '6px', borderRadius: '50%',
-        background: woodTone, display: 'inline-block', flexShrink: 0,
-        boxShadow: `0 0 0 2px ${woodTone}44`,
-      }}/>
+      {/* Wood notch / Dot */}
+      <span 
+        className="w-2.5 h-2.5 rounded-full inline-block flex-shrink-0"
+        style={{ 
+          background: woodTone,
+          boxShadow: `0 0 0 2px ${woodTone}20`
+        }}
+      />
       {label}
+      <style>{`
+        @keyframes slideIn {
+          from { opacity: 0; transform: translateY(8px) scale(0.95); }
+          to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+      `}</style>
     </div>
   );
 }
+
